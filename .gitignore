@@ -1,0 +1,9 @@
+backend/.env
+.env
+*.env
+cloudflared.exe
+backend/cloudflared.exe
+*.exe
+venv/
+backend/venv/
+__pycache__/

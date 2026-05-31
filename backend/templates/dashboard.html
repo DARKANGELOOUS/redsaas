@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - RedSaaS Publicidad</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <h2 class="mb-4 text-center fw-bold text-dark">🚀 Panel de Envíos Masivos (Sheló Nabel)</h2>
+    
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h4 class="mb-3 fw-semibold">Campañas Multimedia</h4>
+                <form id="publicidadForm">
+                    <div class="mb-3">
+                        <label class="form-label">Texto del Mensaje</label>
+                        <textarea class="form-control" id="mensaje" rows="3" required>Lleva tu negocio al siguiente nivel con extractos naturales. Pregunta por nuestro catálogo express de Sheló Nabel.</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL de la Imagen publicitaria</label>
+                        <input type="url" class="form-control" id="url_imagen" value="https://picsum.photos/800/600" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Destinatario</label>
+                        <select class="form-select" id="usuario_id" required>
+                            <option value="">-- Selecciona un cliente --</option>
+                            {% for cliente in clientes %}
+                            <option value="{{ cliente.psid }}">{{ cliente.nombre }} ({{ cliente.psid }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Detonar Envío a Messenger</button>
+                </form>
+                <div id="statusAlert" class="alert mt-3 d-none" role="alert"></div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card p-4">
+                <h4 class="mb-3 fw-semibold">Clientes Registrados vía Webhook</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>PSID (ID de Chat)</th>
+                                <th>Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes %}
+                            <tr>
+                                <td class="fw-bold text-secondary">{{ cliente.nombre }}</td>
+                                <td><code>{{ cliente.psid }}</code></td>
+                                <td><span class="badge bg-success">Activo</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-3">No hay clientes registrados en la base de datos aún.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('publicidadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const alertBox = document.getElementById('statusAlert');
+    alertBox.className = "alert mt-3 alert-info";
+    alertBox.innerText = "Enviando paquete a Meta...";
+    alertBox.classList.remove('d-none');
+
+    const data = {
+        usuario_id: document.getElementById('usuario_id').value,
+        mensaje: document.getElementById('mensaje').value,
+        url_imagen: document.getElementById('url_imagen').value
+    };
+
+    try {
+        const response = await fetch('/api/publicidad/enviar-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.message_id || result.success) {
+            alertBox.className = "alert mt-3 alert-success";
+            alertBox.innerText = "¡Enviado con éxito! ID de mensaje de Meta: " + (result.message_id || 'OK');
+        } else {
+            alertBox.className = "alert mt-3 alert-danger";
+            alertBox.innerText = "Error de Meta: " + (result.error_meta || 'No se pudo enviar');
+        }
+    } catch (error) {
+        alertBox.className = "alert mt-3 alert-danger";
+        alertBox.innerText = "Error de conexión con el servidor backend.";
+    }
+});
+</script>
+</body>
+</html>

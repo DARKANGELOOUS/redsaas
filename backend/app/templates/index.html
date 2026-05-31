@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="description" content="RedSaaS by BlurrySoft - Automatización comercial y CRM para ventas por catálogo.">
+    
+    <title>RedSaaS | BlurrySoft Enterprise</title>
+    
+    <!-- Enlaces PWA (Requeridos para instalacion) -->
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .modal-active { overflow: hidden; }
+        .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- NAVEGACION -->
+    <nav class="fixed w-full glass-header z-40 border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 text-white rounded-lg flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-network-wired"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-xl text-slate-900 tracking-tight block leading-none">RedSaaS</span>
+                    <span class="text-xs text-slate-500 font-semibold tracking-widest uppercase">By BlurrySoft</span>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#caracteristicas" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">Características</a>
+                <a href="#contacto" class="text-slate-600 hover:text-indigo-600 font-medium transition-colors">Contacto</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/login" class="text-indigo-600 font-bold hover:text-indigo-800 transition-colors hidden sm:block">Acceder</a>
+                <a href="/login" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold transition-colors shadow-md">
+                    Comenzar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="pt-32 pb-20 px-6 max-w-7xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 text-sm font-bold mb-8 border border-indigo-100">
+            <i class="fa-solid fa-shield-check"></i> Plataforma Segura y Verificada
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight max-w-4xl mx-auto">
+            Automatización inteligente para tu negocio de catálogo.
+        </h1>
+        <p class="text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+            RedSaaS es el CRM de grado empresarial diseñado para simplificar tus ventas. Atiende a tus clientes en tiempo real, asegura tu base de datos y lanza campañas masivas sin esfuerzo.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <a href="/login" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-lg text-lg font-bold transition-colors shadow-lg">
+                <i class="fa-brands fa-facebook mr-2"></i> Conectar con Meta
+            </a>
+            <a href="#contacto" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-8 py-4 rounded-lg text-lg font-bold transition-colors shadow-sm">
+                Contactar Soporte
+            </a>
+        </div>
+    </header>
+
+    <!-- CARACTERISTICAS EMPRESARIALES -->
+    <section id="caracteristicas" class="py-20 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-slate-900">Infraestructura a tu servicio</h2>
+                <p class="text-slate-500 mt-4 text-lg">Tecnología de punta operando en segundo plano para que tú te enfoques en vender.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-slate-50">
+                    <div class="w-14 h-14 bg-white border border-slate-200 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">CRM Centralizado</h3>
+                    <p class="text-slate-600">Base de datos estructurada que captura automáticamente la información de cada prospecto que interactúa con tu página.</p>
+                </div>
+
+                <div class="p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-slate-50">
+                    <div class="w-14 h-14 bg-white border border-slate-200 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Webhooks 24/7</h3>
+                    <p class="text-slate-600">Sistema de escucha activa que procesa mensajes entrantes y garantiza que ninguna solicitud de tus clientes quede sin registrar.</p>
+                </div>
+
+                <div class="p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-slate-50">
+                    <div class="w-14 h-14 bg-white border border-slate-200 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-sm">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Difusión Masiva</h3>
+                    <p class="text-slate-600">Envío de plantillas interactivas y catálogos digitales a toda tu red de contactos mediante la API oficial de Meta.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACTO Y DESARROLLADOR -->
+    <section id="contacto" class="py-20 bg-slate-900 text-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">Respaldo Técnico Profesional</h2>
+                    <p class="text-slate-400 text-lg mb-8 leading-relaxed">
+                        RedSaaS es desarrollado y mantenido por **BlurrySoft**. Estamos comprometidos con la estabilidad de tu negocio. Si requieres soporte técnico, integraciones a medida o consultar sobre nuestra infraestructura, contáctanos directamente.
+                    </p>
+                    <div class="space-y-6">
+                        <a href="mailto:angelomarortiz@blurrysoft.dev" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                <i class="fa-solid fa-envelope text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400">Correo Electrónico</p>
+                                <p class="font-semibold">angelomarortiz@blurrysoft.dev</p>
+                            </div>
+                        </a>
+                        <a href="https://wa.me/524421911447" target="_blank" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                                <i class="fa-brands fa-whatsapp text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400">WhatsApp / Teléfono</p>
+                                <p class="font-semibold">+52 442 191 1447</p>
+                            </div>
+                        </a>
+                        <div class="flex gap-4 pt-4 border-t border-slate-800">
+                            <a href="https://www.linkedin.com/in/angelomarortiz" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-[#0A66C2] transition-colors">
+                                <i class="fa-brands fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://www.instagram.com/angelomar_2726/" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-[#E1306C] transition-colors">
+                                <i class="fa-brands fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <h3 class="text-xl font-bold mb-4">Información del Sistema</h3>
+                    <ul class="space-y-4 text-slate-300 font-mono text-sm">
+                        <li class="flex justify-between border-b border-slate-700 pb-2">
+                            <span>Versión PWA</span> <span class="text-indigo-400">v1.0.0</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-700 pb-2">
+                            <span>Base de Datos</span> <span class="text-indigo-400">PostgreSQL</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-700 pb-2">
+                            <span>Desarrollador Principal</span> <span class="text-indigo-400">Ángel Omar Ortiz Medina</span>
+                        </li>
+                        <li class="flex justify-between border-b border-slate-700 pb-2">
+                            <span>Ubicación Servidores</span> <span class="text-indigo-400">Querétaro, MX</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER LEGAL -->
+    <footer class="bg-slate-950 text-slate-400 py-8 text-sm">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 BlurrySoft / RedSaaS. Todos los derechos reservados.</p>
+            <div class="flex gap-6">
+                <button onclick="toggleModal('privacyModal')" class="hover:text-white transition-colors">Aviso de Privacidad</button>
+                <a href="#" class="hover:text-white transition-colors">Términos de Servicio</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: AVISO DE PRIVACIDAD -->
+    <div id="privacyModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden transform scale-95 transition-transform duration-300" id="privacyContent">
+            
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-bold text-slate-900">Aviso de Privacidad Integral</h3>
+                <button onclick="toggleModal('privacyModal')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="p-8 overflow-y-auto text-slate-600 space-y-6 text-sm leading-relaxed">
+                <p><strong>Última actualización:</strong> Mayo de 2026</p>
+                
+                <p>En cumplimiento con lo establecido por la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong> de los Estados Unidos Mexicanos, <strong>BlurrySoft</strong>, bajo la dirección legal de <strong>Ángel Omar Ortiz Medina</strong>, con domicilio comercial en Querétaro, Qro., México (en adelante "El Responsable"), emite el presente Aviso de Privacidad.</p>
+
+                <h4 class="font-bold text-slate-800 text-base">1. Datos Personales Recabados</h4>
+                <p>Para la operación del sistema RedSaaS, recabamos los siguientes datos: Nombre completo, correo electrónico, identificador público de perfil de Meta (PSID) y Tokens de Acceso de Página (Page Access Tokens) autorizados mediante el flujo OAuth 2.0.</p>
+
+                <h4 class="font-bold text-slate-800 text-base">2. Finalidad del Tratamiento de Datos</h4>
+                <p>Sus datos serán utilizados exclusivamente para los siguientes fines: Proveer los servicios de software CRM, vincular su FanPage con nuestra base de datos PostgreSQL, automatizar el envío de mensajes a sus clientes mediante la API de Meta, y brindar soporte técnico. En ningún caso BlurrySoft venderá o compartirá su información con terceros para fines comerciales o publicitarios ajenos a la operación de su propia cuenta.</p>
+
+                <h4 class="font-bold text-slate-800 text-base">3. Ejercicio de Derechos ARCO</h4>
+                <p>Usted tiene derecho a conocer qué datos personales tenemos de usted, para qué los utilizamos y las condiciones del uso que les damos (Acceso). Asimismo, es su derecho solicitar la corrección de su información personal en caso de que esté desactualizada, sea inexacta o incompleta (Rectificación); que la eliminemos de nuestros registros o bases de datos (Cancelación); así como oponerse al uso de sus datos personales para fines específicos (Oposición). Para el ejercicio de cualquiera de los derechos ARCO, usted deberá presentar la solicitud respectiva a través del correo electrónico: <strong>angelomarortiz@blurrysoft.dev</strong>.</p>
+
+                <h4 class="font-bold text-slate-800 text-base">4. Seguridad y Retención</h4>
+                <p>Sus datos (incluyendo credenciales de Meta) son almacenados en infraestructura cifrada. En el momento en que usted decida revocar los permisos desde su panel de Facebook o solicitar la baja del servicio, sus tokens e historial serán destruidos permanentemente de nuestra base de datos relacional.</p>
+
+                <h4 class="font-bold text-slate-800 text-base">5. Modificaciones al Aviso de Privacidad</h4>
+                <p>Nos reservamos el derecho de efectuar en cualquier momento modificaciones o actualizaciones al presente aviso de privacidad, para la atención de novedades legislativas o políticas internas. Estas modificaciones estarán disponibles al público a través de esta misma plataforma.</p>
+            </div>
+            
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex justify-end">
+                <button onclick="toggleModal('privacyModal')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-bold transition-colors">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DEL MODAL Y SERVICE WORKER (PWA) -->
+    <script>
+        // Logica del Modal
+        function toggleModal(modalID) {
+            const modal = document.getElementById(modalID);
+            const content = document.getElementById('privacyContent');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                document.body.classList.add('modal-active');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    content.classList.remove('scale-95');
+                }, 10);
+            } else {
+                modal.classList.add('opacity-0');
+                content.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    document.body.classList.remove('modal-active');
+                }, 300);
+            }
+        }
+
+        // Registro de Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registrado con éxito con el alcance:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('Error al registrar el ServiceWorker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

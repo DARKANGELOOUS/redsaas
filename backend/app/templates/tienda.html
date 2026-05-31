@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Oficial Express - RedSaaS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 flex flex-col justify-between">
+
+    <header class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm text-center mb-6 max-w-2xl mx-auto w-full">
+        <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2 py-1 rounded-md">Distribuidor Autorizado Sheló Nabel</span>
+        <h1 class="text-xl font-bold text-slate-900 mt-2">Tienda de {{ lider.nombre }}</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Selecciona tus productos favoritos y recíbelos en tu domicilio.</p>
+    </header>
+
+    <main class="max-w-2xl mx-auto w-full flex-1 space-y-4">
+        <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider px-1">Productos Disponibles</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% if productos %}
+                {% for p in productos %}
+                <div class="bg-white border border-slate-100 p-4 rounded-2xl shadow-sm flex justify-between items-center gap-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">{{ p.nombre }}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">{{ p.descripcion or 'Extractos naturales de alta calidad.' }}</p>
+                        <p class="text-sm font-extrabold text-sky-600 mt-2">${{ "{:,.2f}".format(p.precio) }} MXN</p>
+                    </div>
+                    <input type="checkbox" name="producto_sel" value="{{ p.precio }}" onchange="calcularTotal()"
+                        class="w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 cursor-pointer">
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white p-6 rounded-2xl border text-center text-slate-400 text-sm">
+                    No hay productos cargados en esta tienda actualmente.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm mt-8 space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-50 pb-2">Completa tu Información de Envío</h3>
+            
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tu Nombre Completo</label>
+                <input type="text" id="cliente_nombre" required placeholder="Ej. María González" onblur="dispararCapturaTemprana()"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Teléfono Celular (WhatsApp)</label>
+                <input type="tel" id="cliente_telefono" required placeholder="Ej. 4421234567" onblur="dispararCapturaTemprana()"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all">
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+                <span class="text-sm font-bold text-slate-900">Total a Pagar:</span>
+                <span class="text-xl font-black text-sky-600" id="total_display">$0.00 MXN</span>
+            </div>
+
+            <button type="button" onclick="alert('¡Pedido Enviado! El distribuidor se comunicará contigo.')"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all text-sm text-center block cursor-pointer">
+                Confirmar Pedido por WhatsApp 📲
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center text-[10px] text-slate-400 py-6">
+        &copy; 2026 RedSaaS. Checkout Seguro Express.
+    </footer>
+
+    <script>
+        let totalPedido = 0.0;
+        let carritoCapturado = false;
+
+        function calcularTotal() {
+            totalPedido = 0.0;
+            const checkboxes = document.querySelectorAll('input[name="producto_sel"]:checked');
+            checkboxes.forEach(cb => {
+                totalPedido += parseFloat(cb.value);
+            });
+            document.getElementById('total_display').innerText = '$' + totalPedido.toFixed(2) + ' MXN';
+        }
+
+        function dispararCapturaTemprana() {
+            const nombre = document.getElementById('cliente_nombre').value.trim();
+            const telefono = document.getElementById('cliente_telefono').value.trim();
+            const redId = "{{ red_id }}";
+
+            // Si el cliente ya llenó los dos campos clave y seleccionó algo, lo pescamos en segundo plano
+            if (nombre.length > 2 && telefono.length >= 10 && totalPedido > 0 && !carritoCapturado) {
+                fetch('/api/pedidos/capturar-carrito', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        telefono: telefono,
+                        red_id: parseInt(redId),
+                        total: totalPedido
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('¡CRM Alerta! Carrito preventivo guardado en Postgres.');
+                        carritoCapturado = true; // Evita duplicar el mismo intento en la misma sesión
+                    }
+                })
+                .catch(err => console.error('Error silencioso en captura de CRM:', err));
+            }
+        }
+    </script>
+</body>
+</html>

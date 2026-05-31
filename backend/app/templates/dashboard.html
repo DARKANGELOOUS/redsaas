@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"><title>Panel | RedSaaS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <nav class="bg-white border-b border-slate-200 p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <span class="font-bold text-xl text-slate-900">RedSaaS</span>
+            <a href="/logout" class="text-sm border px-4 py-2 rounded-lg hover:bg-slate-100 font-bold text-slate-600">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border relative overflow-hidden">
+                {% if not tiene_acceso %}
+                <div class="absolute inset-0 z-20 bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                    <i class="fa-solid fa-lock text-indigo-600 text-3xl mb-4"></i>
+                    <h3 class="font-bold text-slate-800">Función Premium</h3>
+                    <button class="bg-indigo-600 text-white py-2 px-6 rounded-xl mt-4 font-bold">Ver Planes</button>
+                </div>
+                {% endif %}
+                <h2 class="font-bold mb-4">Programar Contenido</h2>
+                <form action="/subir-y-programar" method="POST" enctype="multipart/form-data" class="space-y-3">
+                    <input type="file" name="archivo" class="w-full text-sm border rounded p-2" required>
+                    <input type="text" name="caption" placeholder="Pie de foto..." class="w-full border rounded p-2" required>
+                    <input type="datetime-local" name="fecha" class="w-full border rounded p-2" required>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-2 rounded">Programar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 relative">
+             {% if not tiene_acceso %}
+             <div class="absolute inset-0 z-20 bg-white/40 backdrop-blur-sm flex items-center justify-center">
+                 <div class="bg-white p-8 rounded-2xl shadow-xl border text-center">
+                     <i class="fa-solid fa-address-book text-amber-500 text-4xl mb-4"></i>
+                     <h3 class="font-bold text-slate-800">Directorio Protegido</h3>
+                     <button class="bg-indigo-600 text-white py-2 px-6 rounded-lg mt-4 font-bold">Desbloquear</button>
+                 </div>
+             </div>
+             {% endif %}
+             <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b">
+                        <tr><th class="p-4">Nombre</th><th class="p-4">ID de Cliente</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr class="border-b"><td class="p-4">{{ cliente.nombre }}</td><td class="p-4">{{ cliente.psid[:8] }}...</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+             </div>
+        </div>
+    </main>
+</body>
+</html>

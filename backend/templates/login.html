@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - RedSaaS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between min-h-screen p-6">
+
+    <div class="flex items-center gap-2">
+        <span class="text-xl font-extrabold tracking-tight text-sky-600">RedSaaS</span>
+        <span class="bg-sky-50 text-sky-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-sky-200">Sheló Nabel</span>
+    </div>
+
+    <div class="w-full max-w-md mx-auto my-auto">
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/50">
+            
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-slate-900 tracking-tight">¡Hola de nuevo!</h2>
+                <p class="text-sm text-slate-400 mt-1">Ingresa tus credenciales para acceder a tu panel de líder.</p>
+            </div>
+
+            <form action="#" method="POST" class="space-y-5">
+                <div>
+                    <label for="email" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Correo Electrónico</label>
+                    <input type="email" id="email" name="email" required placeholder="correo@ejemplo.com"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Contraseña</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all">
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-sky-500/20 transition-all transform active:scale-[0.98] cursor-pointer text-sm">
+                    Entrar al Panel
+                </button>
+            </form>
+
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-100"></div></div>
+                <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-3 text-slate-400 font-medium tracking-wider">O ingresa con</span></div>
+            </div>
+
+            <div id="g_id_onload"
+                data-client_id="453577420050-0gusrlru8o49fql6tlfuhpsnqng6nltj.apps.googleusercontent.com"
+                data-context="signin"
+                data-ux_mode="popup"
+                data-callback="handleCredentialResponse"
+                data-auto_select="false"
+                data-itp_support="true">
+            </div>
+
+            <button onclick="invocarLoginGoogle()" type="button"
+                class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 border border-slate-200 rounded-xl shadow-sm transition-all transform active:scale-[0.98] cursor-pointer text-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.866-3.577-7.866-8s3.536-8 7.866-8c2.46 0 4.105 1.025 5.047 1.926l3.227-3.11C18.232 1.184 15.483 0 12.24 0 5.48 0 0 5.48 0 12.24s5.48 12.24 12.24 12.24c7.056 0 11.744-4.944 11.744-11.944 0-.804-.087-1.417-.19-1.954H12.24z"/>
+                </svg>
+                Continuar con Gmail
+            </button>
+
+            <div class="text-center mt-6">
+                <a href="#" class="text-xs text-sky-600 hover:underline font-medium">¿Necesitas ayuda para ingresar? Contacta a soporte</a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-400 font-medium">
+        © 2026 RedSaaS. Todos los derechos reservados.
+    </div>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        // Captura el Token seguro devuelto por Google y lo manda al Backend de Flask
+        function handleCredentialResponse(response) {
+            fetch('/api/auth/google-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_token: response.credential })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirección directa al panel de control si la líder existe en Postgres
+                    window.location.href = '/dashboard';
+                } else {
+                    alert('Error en autenticación: ' + data.error);
+                }
+            })
+            .catch(err => {
+                console.error('Error de red:', err);
+                alert('No se pudo conectar con el servidor de autenticación.');
+            });
+        }
+
+        // Abre de forma interactiva el selector de cuentas de Google (Pop-up)
+        function invocarLoginGoogle() {
+            google.accounts.id.prompt();
+        }
+    </script>
+</body>
+</html>

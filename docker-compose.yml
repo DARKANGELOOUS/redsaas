@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Base de Datos PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: shelo_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: plataforma_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Broker para Celery (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: shelo_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+# Volúmenes para que los datos no se borren al apagar los contenedores
+volumes:
+  postgres_data:
+  redis_data:
