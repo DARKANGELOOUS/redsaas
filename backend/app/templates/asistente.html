@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlurryFix - Asistente de IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .chat-container { height: calc(100vh - 200px); overflow-y: auto; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-900 flex h-screen overflow-hidden">
+
+    <!-- SE CONSERVA TU MISMO SIDEBAR ORIGINAL -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 h-full">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center space-x-3">
+            <div class="flex flex-col">
+                <span class="font-bold text-lg text-gray-800 tracking-tight">BlurryFix</span>
+                <span class="text-xs font-semibold text-blue-600 tracking-wider uppercase">SaaS Center</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto custom-scroll">
+            <a href="/dashboard" class="flex items-center space-x-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-4 py-2.5 rounded-xl font-medium transition">
+                <span>Panel Principal</span>
+            </a>
+            
+            <a href="/calendario" class="flex items-center space-x-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-4 py-2.5 rounded-xl font-medium transition">
+                <span>Calendario Social</span>
+            </a>
+
+            <a href="/asistente" class="flex items-center space-x-3 bg-blue-50 text-blue-700 px-4 py-2.5 rounded-xl font-medium transition justify-between">
+                <span>Asistente de IA</span>
+                <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Smart</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100 bg-gray-50/50">
+            <div class="flex items-center justify-between px-2 py-1.5">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600 text-sm shadow-inner">
+                        V
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-gray-700">Vendedora Local</span>
+                        <span class="text-xs text-green-600 font-medium">Cuenta Activa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CUERPO CENTRAL ASOCIADO AL FORMATO CORPORATIVO -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+        
+        <header class="h-16 bg-white border-b border-gray-200 px-8 flex items-center justify-between flex-shrink-0 shadow-sm">
+            <div class="flex items-center space-x-2 text-sm text-gray-500">
+                <span>Plataforma</span>
+                <span class="text-gray-300">/</span>
+                <span class="text-gray-800 font-medium">Asistente Inteligente de IA</span>
+            </div>
+            <a href="/dashboard" class="text-xs font-semibold text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg transition">
+                Volver al Dashboard
+            </a>
+        </header>
+
+        <!-- CHAT EVOLUCIONADO PROFESIONAL -->
+        <main class="flex-1 p-8 flex flex-col overflow-hidden bg-gray-50">
+            <div id="chat-box" class="chat-container flex-1 space-y-4 p-6 mb-4 bg-white border border-gray-200 rounded-2xl shadow-sm custom-scroll">
+                
+                <!-- Mensaje de Bienvenida Profesional -->
+                <div class="flex items-start space-x-3 max-w-3xl">
+                    <div class="bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 flex-shrink-0 uppercase tracking-wider">IA</div>
+                    <div class="bg-gray-50 border border-gray-100 p-4 rounded-xl text-sm text-gray-800 leading-relaxed break-words whitespace-pre-wrap flex-1 shadow-sm">
+                        <p class="font-bold text-xs text-blue-600 mb-1 uppercase tracking-wider">Sistema Inteligente</p>
+                        Bienvenido al entorno de asistencia automatizada. Puede solicitar la redacción de textos comerciales, consultar las publicaciones programadas en el sistema o requerir el diseño de un recurso visual publicitario. Las consultas a la base de datos se ejecutan en tiempo real. ¿En qué puedo asistirle?
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Entrada de Comandos Estilizada -->
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-3 flex-shrink-0 max-w-5xl w-full mx-auto">
+                <input type="text" id="user-input" placeholder="Escriba su consulta o instrucción aquí (Ej: Mostrar publicaciones programadas)..." 
+                       class="flex-1 border-0 focus:ring-0 focus:outline-none px-3 text-sm text-gray-700 placeholder-gray-400 bg-transparent"
+                       onkeypress="if(event.key === 'Enter') enviarMensajeChat()">
+                <button onclick="enviarMensajeChat()" id="btn-enviar" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition shadow-sm">
+                    Enviar Mensaje
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function enviarMensajeChat() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const btnEnviar = document.getElementById('btn-enviar');
+            const texto = input.value.trim();
+            
+            if (!texto) return;
+            
+            input.value = '';
+            input.disabled = true;
+            btnEnviar.disabled = true;
+            
+            // Mensaje del Usuario estructurado de forma elegante
+            chatBox.innerHTML += `
+                <div class="flex items-start justify-end space-x-3 max-w-3xl ml-auto">
+                    <div class="bg-blue-600 p-4 rounded-xl text-sm text-white shadow-sm break-words whitespace-pre-wrap flex-1 text-right">
+                        ${texto}
+                    </div>
+                    <div class="bg-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold text-white flex-shrink-0 uppercase tracking-wider">USER</div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            // Indicador de carga limpio
+            const tempId = 'loading-' + Date.now();
+            chatBox.innerHTML += `
+                <div class="flex items-start space-x-3 max-w-3xl" id="${tempId}">
+                    <div class="bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 flex-shrink-0 uppercase tracking-wider">IA</div>
+                    <div class="bg-gray-50 border border-gray-100 p-4 rounded-xl text-sm text-gray-400 italic animate-pulse flex-1">
+                        Procesando solicitud e invocando herramientas del sistema...
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('/api/asistente/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mensaje: texto })
+                });
+                
+                const data = await response.json();
+                document.getElementById(tempId).remove();
+                
+                chatBox.innerHTML += `
+                    <div class="flex items-start space-x-3 max-w-3xl">
+                        <div class="bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 flex-shrink-0 uppercase tracking-wider">IA</div>
+                        <div class="bg-gray-50 border border-gray-100 p-4 rounded-xl text-sm text-gray-800 leading-relaxed break-words whitespace-pre-wrap flex-1 shadow-sm">
+                            <p class="font-bold text-xs text-blue-600 mb-1 uppercase tracking-wider">Sistema Inteligente</p>
+                            ${data.respuesta || data.error}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById(tempId).remove();
+                chatBox.innerHTML += `
+                    <div class="flex items-start space-x-3 max-w-3xl">
+                        <div class="bg-red-100 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-bold text-red-600 flex-shrink-0 uppercase tracking-wider">ERR</div>
+                        <div class="bg-red-50 border border-red-100 p-4 rounded-xl text-sm text-red-600 flex-1">
+                            Error de comunicación con el backend del servidor local.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            input.disabled = false;
+            btnEnviar.disabled = false;
+            input.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>

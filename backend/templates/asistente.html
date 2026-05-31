@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlurryFix - Asistente de IA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f3f4f6; font-family: system-ui, sans-serif; }
+        .chat-container { height: calc(100vh - 140px); overflow-y: auto; }
+        .bubble-user { background-color: #2563eb; color: white; border-radius: 18px 18px 0 18px; }
+        .bubble-bot { background-color: white; color: #1f2937; border-radius: 18px 18px 18px 0; border: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col h-screen">
+
+    <!-- Barra de Navegación -->
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="text-2xl">🤖</span>
+            <h1 class="text-xl font-bold text-gray-800">BlurryFix <span class="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md">Smart Agent</span></h1>
+        </div>
+        <a href="/dashboard" class="text-sm font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg transition">
+            Volver al Dashboard →
+        </a>
+    </nav>
+
+    <!-- Área Central del Chat -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 flex flex-col">
+        <div id="chat-box" class="chat-container flex-1 space-y-4 p-4 mb-4 bubble-bot shadow-inner bg-gray-50 rounded-2xl">
+            <!-- Mensaje de bienvenida del bot -->
+            <div class="flex items-start space-x-3">
+                <div class="bg-blue-100 p-2 rounded-full text-sm">🤖</div>
+                <div class="bubble-bot p-4 max-w-xl shadow-sm">
+                    <p class="font-semibold text-sm text-blue-600 mb-1">Asistente BlurryFix</p>
+                    ¡Hola! Estoy listo para ayudarte a potenciar tus ventas. ¿Qué deseas hacer hoy? Puedes pedirme que redacte un copy persuasivo, consultar tus publicaciones del calendario o pedirme que diseñe una imagen publicitaria.
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Entrada de Texto -->
+        <div class="bg-white p-3 rounded-xl shadow-md border border-gray-200 flex items-center space-x-3">
+            <input type="text" id="user-input" placeholder="Escribe tu instrucción (Ej: ¿Qué posts tengo pendientes?)..." 
+                   class="flex-1 border-0 focus:ring-0 focus:outline-none px-3 text-gray-700 placeholder-gray-400 bg-transparent"
+                   onkeypress="if(event.key === 'Enter') enviarMensajeChat()">
+            <button onclick="enviarMensajeChat()" id="btn-enviar" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg transition flex items-center space-x-2">
+                <span>Enviar</span>
+                <span>🚀</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Lógica de Control JavaScript (AJAX / Fetch) -->
+    <script>
+        async function enviarMensajeChat() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const btnEnviar = document.getElementById('btn-enviar');
+            const texto = input.value.trim();
+            
+            if (!texto) return;
+            
+            // Limpiar caja de texto y bloquear controles mientras responde la IA
+            input.value = '';
+            input.disabled = true;
+            btnEnviar.disabled = true;
+            
+            // 1. Renderizar burbuja de la usuaria en pantalla
+            chatBox.innerHTML += `
+                <div class="flex items-start justify-end space-x-3">
+                    <div class="bubble-user p-4 max-w-xl shadow-sm">
+                        ${texto}
+                    </div>
+                    <div class="bg-blue-600 p-2 rounded-full text-sm text-white">👤</div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            // 2. Insertar burbuja temporal de carga ("Pensando...")
+            const tempId = 'loading-' + Date.now();
+            chatBox.innerHTML += `
+                <div class="flex items-start space-x-3" id="${tempId}">
+                    <div class="bg-blue-100 p-2 rounded-full text-sm">🤖</div>
+                    <div class="bubble-bot p-4 max-w-xl shadow-sm text-gray-400 italic animate-pulse">
+                        El asistente está pensando e invocando herramientas...
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                // 3. Lanzar petición POST a nuestro nuevo endpoint asíncrono
+                const response = await fetch('/api/asistente/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mensaje: texto })
+                });
+                
+                const data = await response.json();
+                
+                // Remover la burbuja de carga temporal
+                document.getElementById(tempId).remove();
+                
+                // 4. Renderizar la respuesta final entregada por el agente de Gemini
+                chatBox.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-blue-100 p-2 rounded-full text-sm">🤖</div>
+                        <div class="bubble-bot p-4 max-w-xl shadow-sm whitespace-pre-line">
+                            <p class="font-semibold text-sm text-blue-600 mb-1">Asistente BlurryFix</p>
+                            ${data.respuesta || data.error}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById(tempId).remove();
+                chatBox.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 p-2 rounded-full text-sm">⚠️</div>
+                        <div class="bubble-bot p-4 max-w-xl shadow-sm text-red-600">
+                            Error de conexión con el backend de BlurryFix.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Desbloquear controles para el siguiente mensaje
+            input.disabled = false;
+            btnEnviar.disabled = false;
+            input.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
