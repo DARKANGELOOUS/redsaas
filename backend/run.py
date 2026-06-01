@@ -16,18 +16,18 @@ from google import genai
 # Cargar configuraciones del .env
 load_dotenv()
 
-# Configuración de rutas empresariales
+# Configuración de rutas
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, 'app', 'templates')
 STATIC_DIR = os.path.join(BASE_DIR, 'app', 'static')
 UPLOAD_FOLDER = os.path.join(STATIC_DIR, 'uploads')
 LOG_DIR = os.path.join(BASE_DIR, 'logs')
 
-# Asegurar directorios de carga multimedia y logs
+# Asegurar directorios
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(LOG_DIR, exist_ok=True)
 
-# --- CONFIGURACIÓN DEL SISTEMA DE LOGS DEL BACKEND ---
+# --- CONFIGURACIÓN DEL SISTEMA DE LOGS ---
 logger = logging.getLogger("RedSaaS_Backend")
 logger.setLevel(logging.INFO)
 
@@ -89,7 +89,7 @@ def init_db():
                 fecha_programada TIMESTAMP,
                 formato VARCHAR(30) DEFAULT 'feed',
                 destinos TEXT[],
-                estatus VARCHAR(30) DEFAULT 'pendiente'
+                estatus VARCHAR(50) DEFAULT 'pendiente'
             );
             CREATE TABLE IF NOT EXISTS recordatorios (
                 id SERIAL PRIMARY KEY,
@@ -135,7 +135,7 @@ def init_db():
 init_db()
 
 
-# --- CONTROLADOR DE SEGURIDAD: VERIFICACIÓN DE FIRMA DE META ---
+# --- CONTROLADOR DE SEGURIDAD ---
 def verificar_firma_meta(request):
     signature = request.headers.get('X-Hub-Signature-256')
     if not signature:
@@ -178,7 +178,7 @@ def requiere_suscripcion(niveles_permitidos):
     return decorator
 
 
-# --- ARQUITECTURA MULTIMEDIA: GENERACIÓN DINÁMICA DE URLS ---
+# --- ARQUITECTURA MULTIMEDIA ---
 def construir_url_multimedia(ruta_relativa):
     dominio_produccion = os.getenv("SaaS_PUBLIC_DOMAIN")
     if dominio_produccion:
@@ -186,29 +186,7 @@ def construir_url_multimedia(ruta_relativa):
     return ruta_relativa
 
 
-# --- ENDPOINT OBSOLETO: ASISTENTE SIMPLE (Mantenido por retrocompatibilidad) ---
-@app.route('/generar-copy', methods=['POST'])
-@requiere_suscripcion(['premium', 'pro'])
-def generar_copy_ia():
-    if not ai_client: return jsonify({"error": "Gemini no configurado en el archivo .env"}), 500
-    data = request.get_json()
-    descripcion_producto = data.get('idea', '').strip()
-    if not descripcion_producto: return jsonify({"error": "Falta la descripción del producto"}), 400
-
-    logger.info(f"Usuario {session.get('user_id')} invocando generación de copy simple con IA.")
-    prompt_sistema = (
-        "Escribe un copy de ventas corto, atractivo y persuasivo para Facebook enfocado en ventas directas. "
-        f"Incluye emojis y hashtags basados en este producto: {descripcion_producto}. Devuelve solo el copy final."
-    )
-    try:
-        response = ai_client.models.generate_content(model='gemini-2.5-flash', contents=prompt_sistema)
-        return jsonify({"copy": response.text.strip()}), 200
-    except Exception as e:
-        logger.error(f"Fallo en la comunicación con el servicio de Gemini API: {e}")
-        return jsonify({"error": str(e)}), 500
-
-
-# --- WEBHOOK INTERACTIVO DE MESSENGER ---
+# --- WEBHOOK DE MESSENGER ---
 @app.route('/webhook-messenger', methods=['GET'])
 def verificar_webhook():
     if request.args.get('hub.mode') == 'subscribe' and request.args.get('hub.verify_token') == WEBHOOK_VERIFY_TOKEN:
@@ -276,7 +254,7 @@ def guardar_cliente_en_crm(psid):
     except Exception as e: logger.error(f"Error al registrar cliente en CRM: {e}")
 
 
-# --- RUTA DE GESTIÓN DE REGLAS DEL BOT ---
+# --- GESTIÓN DE REGLAS DEL BOT ---
 @app.route('/agregar-regla', methods=['POST'])
 @requiere_suscripcion(['pro'])
 def agregar_regla():
@@ -299,22 +277,39 @@ def borrar_regla(id):
     return redirect(url_for('dashboard'))
 
 
-# --- VISTA: CALENDARIO ---
+# --- VISTA: CALENDARIO (ARREGLADA) ---
 @app.route('/calendario')
 @requiere_suscripcion(['basica', 'premium', 'pro'])
 def vista_calendario():
     conn = psycopg2.connect(DATABASE_URL)
     cursor = conn.cursor(cursor_factory=DictCursor)
+    
+    # Obtener y formatear publicaciones protegiendo las fechas vacías (None)
     cursor.execute("SELECT id, caption, fecha_programada, formato, estatus FROM publicaciones WHERE vendedora_id = %s", (session['user_id'],))
-    publicaciones = [{
-        "id": p["id"], "caption": p["caption"], 
-        "fecha": p["fecha_programada"].strftime("%Y-%m-%d %H:%M"),
-        "formato": p["formato"], "estatus": p["estatus"]
-    } for p in cursor.fetchall()]
+    publicaciones = []
+    for p in cursor.fetchall():
+        fecha_str = p["fecha_programada"].strftime("%Y-%m-%d %H:%M") if p["fecha_programada"] else "Sin fecha asignada"
+        publicaciones.append({
+            "id": p["id"], 
+            "caption": p["caption"], 
+            "fecha": fecha_str,
+            "formato": p["formato"], 
+            "estatus": p["estatus"]
+        })
 
+    # Obtener y formatear recordatorios protegiendo las fechas vacías (None)
     cursor.execute("SELECT id, nota, fecha_nota FROM recordatorios WHERE vendedora_id = %s", (session['user_id'],))
-    recordatorios = [{"id": r["id"], "nota": r["nota"], "fecha": r["fecha_nota"].strftime("%Y-%m-%d")} for r in cursor.fetchall()]
-    cursor.close(); conn.close()
+    recordatorios = []
+    for r in cursor.fetchall():
+        fecha_str = r["fecha_nota"].strftime("%Y-%m-%d") if r["fecha_nota"] else "Sin fecha asignada"
+        recordatorios.append({
+            "id": r["id"], 
+            "nota": r["nota"], 
+            "fecha": fecha_str
+        })
+        
+    cursor.close()
+    conn.close()
     return render_template('calendario.html', tiene_acceso=True, publicaciones=publicaciones, recordatorios=recordatorios)
 
 
@@ -360,17 +355,25 @@ def subir_y_programar():
             saved_paths.append(url_procesada)
             
     if not saved_paths: return "Archivos inválidos", 400
+    
     formato = request.form.get('formato', 'feed')
     destinos_seleccionados = request.form.getlist('destinos')
+    fecha_recibida = request.form.get('fecha')
+    
+    # Manejo de fecha vacía al subir
+    fecha_final = fecha_recibida if fecha_recibida else None
     
     conn = psycopg2.connect(DATABASE_URL)
     cursor = conn.cursor()
     if formato == 'story':
         for path in saved_paths:
-            cursor.execute("INSERT INTO publicaciones (vendedora_id, imagen_url, caption, fecha_programada, formato, destinos) VALUES (%s, %s, %s, %s, %s, %s)", (session['user_id'], [path], request.form.get('caption'), request.form.get('fecha'), formato, destinos_seleccionados))
+            cursor.execute("INSERT INTO publicaciones (vendedora_id, imagen_url, caption, fecha_programada, formato, destinos) VALUES (%s, %s, %s, %s, %s, %s)", (session['user_id'], [path], request.form.get('caption'), fecha_final, formato, destinos_seleccionados))
     else:
-         cursor.execute("INSERT INTO publicaciones (vendedora_id, imagen_url, caption, fecha_programada, formato, destinos) VALUES (%s, %s, %s, %s, %s, %s)", (session['user_id'], saved_paths, request.form.get('caption'), request.form.get('fecha'), formato, destinos_seleccionados))
-    conn.commit(); cursor.close(); conn.close()
+         cursor.execute("INSERT INTO publicaciones (vendedora_id, imagen_url, caption, fecha_programada, formato, destinos) VALUES (%s, %s, %s, %s, %s, %s)", (session['user_id'], saved_paths, request.form.get('caption'), fecha_final, formato, destinos_seleccionados))
+    
+    conn.commit()
+    cursor.close()
+    conn.close()
     logger.info(f"Usuario {session['user_id']} programó una publicación multimedia con formato '{formato}'.")
     return redirect(url_for('dashboard'))
 
@@ -430,7 +433,7 @@ def hacerme_pro_local():
 
 
 # =====================================================================
-# 🚀 NUEVO: MÓDULO DE CHAT HUB COMPLETO E INDEPENDIENTE DE IA
+# 🚀 MÓDULO DE CHAT HUB COMPLETO E INDEPENDIENTE DE IA
 # =====================================================================
 
 @app.route('/asistente')
@@ -441,7 +444,7 @@ def vista_asistente():
     return render_template('asistente.html')
 
 
-@app.route('/api/asistente/chat', methods=['POST'])
+@app.route('/api/chat', methods=['POST'])
 @requiere_suscripcion(['premium', 'pro'])
 def chat_asistente_api():
     """Endpoint AJAX que comunica el Chat Hub con el Agente Inteligente."""
@@ -456,10 +459,15 @@ def chat_asistente_api():
     v_id = session.get('user_id', 1)
     logger.info(f"Pasando consulta del Chat Hub al motor de ia_agent para el usuario ID {v_id}.")
     
-    # Procesamiento omnicanal con Gemini (Texto + BD + Imagenes)
-    respuesta_ia = ejecutar_asistente_inteligente(v_id, mensaje)
-    
-    return jsonify({"respuesta": respuesta_ia}), 200
+    try:
+        # Procesamiento omnicanal con Gemini (Texto + BD + Imagenes) delegado a ia_agent.py
+        respuesta_ia = ejecutar_asistente_inteligente(v_id, mensaje)
+        return jsonify({"respuesta": respuesta_ia}), 200
+    except ImportError:
+        return jsonify({"respuesta": "El archivo ia_agent.py aún no ha sido creado o tiene un error de sintaxis."}), 500
+    except Exception as e:
+        logger.error(f"Error en ia_agent: {e}")
+        return jsonify({"respuesta": f"Hubo un problema al procesar la IA: {str(e)}"}), 500
 
 
 if __name__ == '__main__':

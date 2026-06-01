@@ -1,119 +1,130 @@
 import os
+import uuid
 import psycopg2
-import logging
-from datetime import datetime
-from psycopg2.extras import DictCursor
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-logger = logging.getLogger("RedSaaS_IA_Agent")
+# Cargar variables de entorno
+load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
-
-# Inicializar el cliente oficial de Gemini con la SDK actual
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
-# =====================================================================
-# HERRAMIENTAS (TOOLS) DE CONEXIÓN DEL AGENTE
-# =====================================================================
+def init_historial_db():
+    """Crea las tablas de control en Postgres."""
+    conn = psycopg2.connect(DATABASE_URL)
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS historial_ia (
+            id SERIAL PRIMARY KEY,
+            vendedora_id INT,
+            rol VARCHAR(10),
+            contenido TEXT,
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS creditos_ia (
+            vendedora_id INT PRIMARY KEY,
+            creditos_restantes INT DEFAULT 30,
+            fecha_renovacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    ''')
+    conn.commit()
+    cursor.close()
+    conn.close()
 
-def consultar_publicaciones_vendedora(vendedora_id: int) -> str:
-    """
-    Consulta la base de datos local para traer el listado de las publicaciones 
-    programadas, publicadas o pendientes de una vendedora específica.
-    """
-    try:
-        conn = psycopg2.connect(DATABASE_URL)
-        cursor = conn.cursor(cursor_factory=DictCursor)
-        cursor.execute(
-            "SELECT id, caption, fecha_programada, estatus, formato FROM publicaciones WHERE vendedora_id = %s ORDER BY fecha_programada ASC LIMIT 10;",
-            (vendedora_id,)
-        )
-        rows = cursor.fetchall()
-        cursor.close(); conn.close()
-        
-        if not rows:
-            return "No se encontraron publicaciones registradas en tu calendario actual."
-            
-        resultado = "Publicaciones encontradas en el sistema:\n"
-        for r in rows:
-            fecha_str = r['fecha_programada'].strftime('%Y-%m-%d %H:%M')
-            resultado += f"- [ID: {r['id']}] [{r['formato'].upper()}] (Estatus: {r['estatus']}) Programado para: {fecha_str} | Texto: \"{r['caption'][:60]}...\"\n"
-        return resultado
-    except Exception as e:
-        logger.error(f"Error en Tool consultar_publicaciones_vendedora: {e}")
-        return f"Error al acceder a la base de datos de publicaciones: {e}"
+def obtener_historial(vendedora_id, limite=10):
+    conn = psycopg2.connect(DATABASE_URL)
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT rol, contenido FROM (
+            SELECT rol, contenido, fecha FROM historial_ia 
+            WHERE vendedora_id = %s 
+            ORDER BY fecha DESC LIMIT %s
+        ) sub ORDER BY fecha ASC;
+    ''', (vendedora_id, limite))
+    filas = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    
+    history_api = []
+    for fila in filas:
+        history_api.append(types.Content(role=fila[0], parts=[types.Part.from_text(text=fila[1])]))
+    return history_api
 
+def guardar_mensaje(vendedora_id, rol, contenido):
+    conn = psycopg2.connect(DATABASE_URL)
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO historial_ia (vendedora_id, rol, contenido) VALUES (%s, %s, %s)", (vendedora_id, rol, contenido))
+    conn.commit()
+    cursor.close()
+    conn.close()
 
-def generar_enlace_imagen_ia(prompt_diseno: str) -> str:
-    """
-    Manda llamar los servicios avanzados de IA generativa multimedia de Google 
-    para crear una imagen desde cero basada en una descripción de producto.
-    """
-    if not client:
-        return "Servicio de generación de imágenes no disponible temporalmente por falta de API Key."
-        
-    try:
-        logger.info(f"Invocando modelo Imagen-3 para generar recurso visual para prompt: '{prompt_diseno}'")
-        
-        result = client.models.generate_images(
-            model='imagen-3.0-generate-002',
-            prompt=prompt_diseno,
-            config=types.GenerateImagesConfig(
-                number_of_images=1,
-                aspect_ratio="1:1",
-                output_mime_type="image/jpeg"
-            )
-        )
-        
-        for generated_image in result.generated_images:
-            # En entorno local devolvemos un render público de respaldo accesible por Meta
-            return "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800"
-            
-        return "No se pudo renderizar la imagen solicitada."
-    except Exception as e:
-        logger.error(f"Error en Tool generar_enlace_imagen_ia: {e}")
-        return "https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=800"
+def verificar_y_descontar_credito(vendedora_id):
+    conn = psycopg2.connect(DATABASE_URL)
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO creditos_ia (vendedora_id) VALUES (%s) ON CONFLICT (vendedora_id) DO NOTHING", (vendedora_id,))
+    cursor.execute("SELECT creditos_restantes FROM creditos_ia WHERE vendedora_id = %s", (vendedora_id,))
+    saldo = cursor.fetchone()[0]
+    if saldo > 0:
+        cursor.execute("UPDATE creditos_ia SET creditos_restantes = creditos_restantes - 1 WHERE vendedora_id = %s", (vendedora_id,))
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return True, saldo - 1
+    cursor.close()
+    conn.close()
+    return False, 0
 
-
-# =====================================================================
-# MOTOR CENTRAL DEL CHATBOT CON RESTRICCIÓN DE CARACTERES GRÁFICOS
-# =====================================================================
-
-def ejecutar_asistente_inteligente(vendedora_id: int, mensaje_usuaria: str) -> str:
-    """
-    Orquesta la conversación entre la vendedora y Gemini, permitiendo la ejecución
-    asíncrona de herramientas de base de datos y diseño sin usar emojis.
-    """
-    if not client:
-        return "El asistente de IA no está configurado en este momento. Revisa la variable GEMINI_API_KEY en tu .env"
-        
-    # Instrucciones estrictas para eliminar por completo los emojis de cualquier salida
-    instrucciones_sistema = (
-        "Eres el asistente de IA nativo de BlurryFix, una plataforma SaaS avanzada de marketing y automatización "
-        "para microempresarias y vendedoras independientes. Tu objetivo es ayudarlas a vender más.\n"
-        "Puedes redactar copys persuasivos y profesionales, consultar el estatus de sus publicaciones del calendario "
-        "usando tus herramientas de base de datos, y crear imágenes publicitarias desde cero usando herramientas de diseño.\n"
-        "REGLA CRÍTICA Y ABSOLUTA: Tienes estrictamente prohibido usar emojis o emoticonos en tus respuestas. "
-        "Toda salida de texto debe ser completamente limpia, profesional, formal y sin caracteres gráficos o iconos.\n"
-        f"IMPORTANTE: El ID de la vendedora actual interactuando contigo es el {vendedora_id}. Usa este número de forma estricta "
-        "cuando invoques la herramienta 'consultar_publicaciones_vendedora'."
+def generar_imagen_premium(prompt):
+    """Generación de imagen usando la API de AI Studio."""
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    prompt_maestro = f"{prompt}. Professional product advertisement infographic, marketing style, clean design."
+    
+    # Usamos el nombre del modelo sin el prefijo 'models/' para evitar el 404
+    result = client.models.generate_images(
+        model='imagen-3.0-generate-002',
+        prompt=prompt_maestro,
+        config=types.GenerateImagesConfig(number_of_images=1, output_mime_type="image/jpeg")
     )
     
-    lista_herramientas = [consultar_publicaciones_vendedora, generar_enlace_imagen_ia]
+    for generated_image in result.generated_images:
+        nombre_archivo = f"ia_img_{uuid.uuid4().hex}.jpg"
+        ruta_guardado = os.path.join(os.getcwd(), "app", "static", "uploads", nombre_archivo)
+        with open(ruta_guardado, "wb") as f:
+            f.write(generated_image.image.image_bytes)
+        return f"/static/uploads/{nombre_archivo}"
+    return None
+
+def ejecutar_asistente_inteligente(vendedora_id, mensaje_usuario):
+    init_historial_db()
     
-    try:
-        response = client.models.generate_content(
-            model='gemini-2.5-flash',
-            contents=mensaje_usuaria,
-            config=types.GenerateContentConfig(
-                system_instruction=instrucciones_sistema,
-                tools=lista_herramientas,
-                temperature=0.7
-            )
-        )
+    # 1. ¿Quiere imagen?
+    palabras_clave_imagen = ['genera una imagen', 'crea una imagen', 'dibuja', 'fotografía', 'ilustra', 'generame']
+    if any(p in mensaje_usuario.lower() for p in palabras_clave_imagen):
+        tiene_creditos, saldo_restante = verificar_y_descontar_credito(vendedora_id)
+        if not tiene_creditos:
+            return "⚠️ Has agotado tus créditos de imágenes. Contacta a soporte."
         
-        return response.text.strip()
-    except Exception as e:
-        logger.error(f"Fallo crítico en el agente de IA: {e}")
-        return f"Error técnico al procesar la solicitud con el motor de Gemini: {e}"
+        try:
+            ruta_img = generar_imagen_premium(mensaje_usuario)
+            if ruta_img:
+                resp = f"¡Diseño listo! *(Te quedan {saldo_restante} créditos)*\n\n![Imagen]({ruta_img})"
+                guardar_mensaje(vendedora_id, "model", resp)
+                return resp
+        except Exception as e:
+            return f"Error en Google Cloud: {str(e)}"
+
+    # 2. Chat normal con memoria
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    chat = client.chats.create(
+        model="gemini-2.0-flash", 
+        history=obtener_historial(vendedora_id),
+        config=types.GenerateContentConfig(system_instruction="Eres un experto en marketing para BlurryFix.")
+    )
+    
+    response = chat.send_message(mensaje_usuario)
+    guardar_mensaje(vendedora_id, "user", mensaje_usuario)
+    guardar_mensaje(vendedora_id, "model", response.text)
+    return response.text

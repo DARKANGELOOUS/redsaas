@@ -1,42 +1,94 @@
-@'
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Plataforma de Redes{% endblock %}</title>
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <title>{% block title %}BlurryFix | SAAS CENTER{% endblock %}</title>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
-    {% block head %}{% endblock %}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brandLight: '#f0f5ff', /* El azul clarito de selección */
+                        brandText: '#1d4ed8'   /* El azul fuerte de las letras */
+                    }
+                }
+            }
+        }
+    </script>
+    
+    {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="flex h-screen bg-[#f8fafc] text-slate-800 overflow-hidden antialiased">
 
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
-                        RedSaaS
-                    </span>
-                    <span class="text-xs bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full font-medium">Sheló Nabel</span>
+    <aside class="w-[260px] bg-white border-r border-slate-100 flex flex-col flex-shrink-0 z-20">
+        
+        <div class="pt-8 pb-6 px-8">
+            <h1 class="text-xl font-bold text-slate-900 leading-tight">BlurryFix</h1>
+            <p class="text-[11px] font-bold text-blue-600 tracking-wider uppercase mt-1">SAAS CENTER</p>
+        </div>
+        
+        <div class="h-px bg-slate-50 mx-4 mb-4"></div>
+        
+        <nav class="flex-1 overflow-y-auto px-4 space-y-1">
+            
+            <a href="/dashboard" class="flex items-center px-5 py-3 rounded-2xl text-[15px] font-medium transition-colors {% if request.path == '/dashboard' or request.path == '/' %}bg-brandLight text-brandText{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                Panel Principal
+            </a>
+            
+            <a href="/calendario" class="flex items-center px-5 py-3 rounded-2xl text-[15px] font-medium transition-colors {% if request.path == '/calendario' %}bg-brandLight text-brandText{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                Calendario Social
+            </a>
+
+            <a href="/asistente" class="flex items-center justify-between px-5 py-3 rounded-2xl text-[15px] font-medium transition-colors {% if request.path == '/asistente' %}bg-brandLight text-brandText{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                <span>Asistente de IA</span>
+                <span class="bg-[#dbeafe] text-[#1e40af] text-[10px] font-bold px-2 py-1 rounded md uppercase tracking-wider">Smart</span>
+            </a>
+            
+        </nav>
+
+        <div class="p-6 border-t border-slate-50 bg-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-sm text-slate-700">V</div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800 leading-tight">Vendedora Local</p>
+                        <p class="text-[11px] text-[#10b981] font-medium mt-0.5">Cuenta Activa</p>
+                    </div>
                 </div>
+                <a href="/logout" class="text-slate-400 text-sm hover:text-slate-600 transition-colors">
+                    Salir
+                </a>
             </div>
         </div>
-    </nav>
+    </aside>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {% block content %}{% endblock %}
-    </main>
+    <div class="flex-1 flex flex-col h-full relative overflow-hidden">
+        
+        <header class="h-[72px] bg-white border-b border-slate-100 flex items-center px-8 flex-shrink-0 z-10">
+            <h2 class="text-lg font-semibold text-slate-800">
+                {% block header_title %}Panel de Trabajo{% endblock %}
+            </h2>
+            
+            <div class="ml-auto flex items-center gap-4">
+                {% block header_actions %}{% endblock %}
+            </div>
+        </header>
 
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        &copy; 2026 RedSaaS. Todos los derechos reservados.
-    </footer>
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 
+    {% block scripts %}{% endblock %}
 </body>
 </html>
-'@ | Out-File -FilePath app/templates/base.html -Encoding utf8

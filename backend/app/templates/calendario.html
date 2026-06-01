@@ -1,193 +1,174 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RedSaaS - Calendario de Operaciones</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-        }
-    </style>
-</head>
-<body class="bg-gray-50 font-sans text-gray-800 antialiased">
+{% extends "base.html" %}
 
-    <div class="flex h-screen overflow-hidden">
-        
-        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex">
-            <div class="p-6">
-                <div class="text-2xl font-black tracking-wider text-indigo-400 mb-8">RedSaaS</div>
-                <nav class="space-y-2">
-                    <a href="/dashboard" class="flex items-center space-x-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition">
-                        <i class="fa-solid fa-chart-pie w-5"></i> <span>Inicio</span>
-                    </a>
-                    <a href="/calendario" class="flex items-center space-x-3 px-4 py-2.5 bg-indigo-600 text-white rounded-lg font-medium transition">
-                        <i class="fa-solid fa-calendar-days w-5"></i> <span>Calendario</span>
-                    </a>
-                    <a href="#" class="flex items-center space-x-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition">
-                        <i class="fa-solid fa-users w-5"></i> <span>Clientes CRM</span>
-                    </a>
-                    <a href="#" class="flex items-center space-x-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition">
-                        <i class="fa-solid fa-wand-magic-sparkles w-5"></i> <span>Asistente IA</span>
-                    </a>
-                </nav>
+{% block title %}Calendario | RedSaaS{% endblock %}
+{% block header_title %}Planificación y Calendario Operativo{% endblock %}
+
+{% block extra_head %}
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+
+<style>
+    /* Tipografía y bordes suaves */
+    .fc { font-family: inherit; color: #334155; }
+    .fc-theme-standard td, .fc-theme-standard th { border-color: #e2e8f0; }
+    
+    /* Cabecera del calendario (Mes/Semana) */
+    .fc .fc-toolbar-title { font-size: 1.25rem !important; font-weight: 700 !important; color: #0f172a !important; text-transform: capitalize; }
+    
+    /* Botones de navegación estilo SaaS */
+    .fc .fc-button-primary {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #475569 !important;
+        text-transform: capitalize !important;
+        font-weight: 500 !important;
+        border-radius: 0.5rem !important;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: all 0.2s;
+    }
+    .fc .fc-button-primary:hover { background-color: #f8fafc !important; color: #0f172a !important; }
+    .fc .fc-button-active { background-color: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
+    
+    /* Días de la semana */
+    .fc-col-header-cell-cushion { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #64748b; padding: 0.5rem 0 !important; }
+    
+    /* Números de los días */
+    .fc-daygrid-day-number { font-weight: 500; color: #475569; padding: 0.5rem !important; }
+    .fc-day-today { background-color: #f0fdf4 !important; /* Un verde súper sutil para el día de hoy */ }
+    
+    /* Burbujas de Eventos */
+    .fc-event {
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 3px 6px !important;
+        font-size: 0.75rem !important;
+        font-weight: 500 !important;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        margin-bottom: 2px !important;
+    }
+    .fc-event:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        z-index: 10;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="h-[calc(100vh-8.5rem)] flex flex-col gap-4">
+    
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-wrap justify-between items-center flex-shrink-0">
+        <div class="flex items-center gap-6">
+            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Leyenda Operativa:</h3>
+            <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-500 shadow-sm"></span>
+                <span class="text-sm text-gray-600 font-medium">Publicaciones (Feed/Story)</span>
             </div>
-            <div class="p-4 border-t border-slate-800">
-                <div class="flex items-center space-x-3 mb-4">
-                    <div class="w-9 h-9 bg-indigo-500 rounded-full flex items-center justify-center font-bold text-sm">VO</div>
-                    <div>
-                        <div class="text-sm font-semibold truncate">Vendedora Virtual</div>
-                        <div class="text-xs text-slate-400 capitalize">Plan: {% if tiene_acceso %}Premium{% else %}Básico{% endif %}</div>
-                    </div>
-                </div>
-                <a href="/logout" class="flex items-center space-x-2 text-xs text-rose-400 hover:text-rose-300 font-medium transition">
-                    <i class="fa-solid fa-right-from-bracket"></i> <span>Cerrar Sesión</span>
-                </a>
+            <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></span>
+                <span class="text-sm text-gray-600 font-medium">Recordatorios Internos</span>
             </div>
-        </aside>
-
-        <main class="flex-1 flex flex-col overflow-y-auto">
-            
-            <header class="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
-                <h1 class="text-xl font-bold text-gray-900">Calendario Operativo Masivo</h1>
-                <div class="flex items-center space-x-2">
-                    <button onclick="cambiarMes(-1)" class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                    <span id="label-mes-año" class="text-sm font-bold text-gray-700 min-w-[120px] text-center capitalize">...</span>
-                    <button onclick="cambiarMes(1)" class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-                </div>
-            </header>
-
-            <div class="p-8">
-                <div class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm bg-white">
-                    <div class="calendar-grid bg-slate-100 text-center text-xs font-bold uppercase py-3 text-slate-500 border-b border-gray-200">
-                        <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
-                    </div>
-                    <div id="contenedor-dias" class="calendar-grid bg-white divide-x divide-y divide-gray-100">
-                        </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <div id="modal-dia" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4 relative">
-            <button onclick="cerrarModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-            <h4 id="modal-titulo-fecha" class="text-lg font-bold text-gray-900">Operaciones</h4>
-            
-            <div class="space-y-3">
-                <h5 class="text-xs font-bold uppercase text-gray-400">Parrilla Programada</h5>
-                <div id="modal-lista-eventos" class="space-y-2 max-h-[150px] overflow-y-auto"></div>
-            </div>
-
-            <hr class="border-gray-100">
-
-            <form action="/agregar-recordatorio" method="POST" class="space-y-3">
-                <h5 class="text-xs font-bold uppercase text-gray-400">Agregar Recordatorio Interno</h5>
-                <input type="hidden" name="fecha_nota" id="input-fecha-nota">
-                <input type="text" name="nota" required placeholder="Ej: Entregar flanes en plaza, cobrar envío..." class="w-full text-sm p-3 border border-gray-200 rounded-xl bg-gray-50">
-                <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition shadow-sm">
-                    Guardar Recordatorio
-                </button>
-            </form>
         </div>
+        
+        <a href="/dashboard" class="text-sm bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Nueva Acción
+        </a>
     </div>
 
-    <script>
-        const publicacionesAgendadas = JSON.parse('{{ publicaciones | tojson | safe if publicaciones else "[]" }}');
-        const recordatoriosInternos = JSON.parse('{{ recordatorios | tojson | safe if recordatorios else "[]" }}');
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex-1 min-h-0 relative">
+        <div id='calendar' class="h-full w-full"></div>
+    </div>
+</div>
+{% endblock %}
 
-        let fechaActual = new Date();
+{% block scripts %}
+<script id="datos-publicaciones" type="application/json">
+    {{ publicaciones | tojson | safe }}
+</script>
+<script id="datos-recordatorios" type="application/json">
+    {{ recordatorios | tojson | safe }}
+</script>
 
-        function renderizarCalendario() {
-            const contenedor = document.getElementById('contenedor-dias');
-            const labelMesAño = document.getElementById('label-mes-año');
-            contenedor.innerHTML = '';
-
-            const año = fechaActual.getFullYear();
-            const mes = fechaActual.getMonth();
-
-            labelMesAño.textContent = fechaActual.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-
-            const primerDiaIndex = new Date(año, mes, 1).getDay();
-            const ultimoDiaFecha = new Date(año, mes + 1, 0).getDate();
-
-            for (let i = 0; i < primerDiaIndex; i++) {
-                const celdaVacia = document.createElement('div');
-                celdaVacia.className = 'bg-gray-50/50 min-h-[110px] p-2';
-                contenedor.appendChild(celdaVacia);
-            }
-
-            for (let dia = 1; dia <= ultimoDiaFecha; dia++) {
-                const celda = document.createElement('div');
-                celda.className = 'bg-white min-h-[110px] p-2 flex flex-col justify-between hover:bg-indigo-50/20 cursor-pointer transition border-b border-r border-gray-100 relative';
-                
-                const fechaString = `${año}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-                celda.innerHTML = `<span class="text-xs font-bold text-gray-400 block">${dia}</span>`;
-                
-                const boxEventos = document.createElement('div');
-                boxEventos.className = 'space-y-1 mt-1 w-full overflow-hidden';
-
-                const postsDia = publicacionesAgendadas.filter(p => p.fecha.startsWith(fechaString));
-                if (postsDia.length > 0) {
-                    const badge = document.createElement('div');
-                    badge.className = 'text-[9px] font-bold p-1 rounded bg-indigo-50 text-indigo-700 truncate';
-                    badge.innerHTML = `<i class="fa-solid fa-paper-plane"></i> ${postsDia.length} Post(s)`;
-                    boxEventos.appendChild(badge);
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Extraer los datos seguros
+        const publicacionesDB = JSON.parse(document.getElementById('datos-publicaciones').textContent);
+        const recordatoriosDB = JSON.parse(document.getElementById('datos-recordatorios').textContent);
+        
+        // 2. Mapear Publicaciones
+        const eventosPublicaciones = publicacionesDB.map(pub => {
+            // Limpiamos saltos de línea para el título corto
+            const textoLimpio = pub.caption ? pub.caption.replace(/\n/g, " ") : "Publicación multimedia";
+            const tituloCorto = textoLimpio.length > 20 ? textoLimpio.substring(0, 20) + '...' : textoLimpio;
+            
+            return {
+                title: `${pub.formato === 'story' ? '📱' : '🖼️'} ${tituloCorto}`,
+                start: pub.fecha,
+                color: '#3b82f6', // blue-500
+                extendedProps: {
+                    tipo: 'Publicación',
+                    descripcionCompleta: pub.caption,
+                    estado: pub.estatus,
+                    formato: pub.formato
                 }
-
-                const notesDia = recordatoriosInternos.filter(n => n.fecha === fechaString);
-                if (notesDia.length > 0) {
-                    const badgeNote = document.createElement('div');
-                    badgeNote.className = 'text-[9px] font-bold p-1 rounded bg-emerald-50 text-emerald-700 truncate';
-                    badgeNote.innerHTML = `<i class="fa-solid fa-note-sticky"></i> ${notesDia.length} Nota(s)`;
-                    boxEventEventos = boxEventos.appendChild(badgeNote);
+            };
+        });
+        
+        // 3. Mapear Recordatorios
+        const eventosRecordatorios = recordatoriosDB.map(rec => {
+            const notaLimpia = rec.nota ? rec.nota.replace(/\n/g, " ") : "Nota";
+            const notaCorta = notaLimpia.length > 20 ? notaLimpia.substring(0, 20) + '...' : notaLimpia;
+            
+            return {
+                title: `📌 ${notaCorta}`,
+                start: rec.fecha,
+                color: '#10b981', // emerald-500
+                allDay: true, // Los recordatorios sin hora específica van arriba
+                extendedProps: {
+                    tipo: 'Recordatorio',
+                    descripcionCompleta: rec.nota
                 }
+            };
+        });
 
-                celda.appendChild(boxEventos);
-                celda.onclick = () => abrirModalDia(fechaString, postsDia, notesDia);
-                contenedor.appendChild(celda);
+        // 4. Inicializar y Renderizar
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'es', // Forzamos idioma español
+            firstDay: 1,  // Empezar semana en Lunes
+            height: '100%', // Clave para que respete el contenedor
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,listWeek' // Añadimos vista de lista
+            },
+            buttonText: {
+                today: 'Hoy',
+                month: 'Mes',
+                week: 'Semana',
+                list: 'Agenda'
+            },
+            events: [...eventosPublicaciones, ...eventosRecordatorios],
+            
+            // Acción interactiva al hacer clic en un evento
+            eventClick: function(info) {
+                const props = info.event.extendedProps;
+                let mensaje = `[${props.tipo.toUpperCase()}]\n\n`;
+                
+                if (props.tipo === 'Publicación') {
+                    mensaje += `Formato: ${props.formato.toUpperCase()}\n`;
+                    mensaje += `Estado: ${props.estado}\n\n`;
+                }
+                
+                mensaje += `Detalle:\n${props.descripcionCompleta}`;
+                
+                // Mostramos una alerta nativa limpia con la información completa
+                alert(mensaje);
             }
-        }
-
-        function cambiarMes(direccion) {
-            fechaActual.setMonth(fechaActual.getMonth() + direccion);
-            renderizarCalendario();
-        }
-
-        function abrirModalDia(fechaStr, posts, notes) {
-            document.getElementById('modal-titulo-fecha').textContent = `Operaciones del: ${fechaStr}`;
-            document.getElementById('input-fecha-nota').value = fechaStr;
-            const lista = document.getElementById('modal-lista-eventos');
-            lista.innerHTML = '';
-
-            if(posts.length === 0 && notes.length === 0) {
-                lista.innerHTML = `<p class="text-xs text-gray-400 italic">No hay actividades.</p>`;
-            }
-
-            posts.forEach(p => {
-                lista.innerHTML += `
-                    <div class="text-xs p-2 rounded-lg bg-indigo-50 text-indigo-900 flex justify-between items-center border border-indigo-100">
-                        <span class="truncate font-medium"><b>[${p.formato.toUpperCase()}]</b> ${p.caption || 'Sin texto'}</span>
-                        <span class="text-[9px] uppercase bg-indigo-200 px-1.5 py-0.5 rounded font-bold">${p.estatus}</span>
-                    </div>`;
-            });
-
-            notes.forEach(n => {
-                lista.innerHTML += `
-                    <div class="text-xs p-2 rounded-lg bg-emerald-50 text-emerald-900 flex justify-between items-center border border-emerald-100">
-                        <span class="font-medium"><i class="fa-solid fa-check text-emerald-600 mr-1"></i> ${n.nota}</span>
-                        <a href="/borrar-recordatorio/${n.id}" class="text-rose-400 hover:text-rose-600 ml-2"><i class="fa-solid fa-trash"></i></a>
-                    </div>`;
-            });
-
-            document.getElementById('modal-dia').classList.remove('hidden');
-        }
-
-        function cerrarModal() { document.getElementById('modal-dia').classList.add('hidden'); }
-        window.onload = () => { renderizarCalendario(); };
-    </script>
-</body>
-</html>
+        });
+        
+        calendar.render();
+    });
+</script>
+{% endblock %}
